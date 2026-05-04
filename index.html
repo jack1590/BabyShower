@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta name="description" content="Invitación al Baby Shower - Una celebración dulce para dar la bienvenida a nuestro bebé." />
+  <title>Baby Shower - Dulce Espera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            background: "#f8f9fa",
+            surface: "#f8f9fa",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f3f4f5",
+            "surface-container": "#edeeef",
+            "surface-container-high": "#e7e8e9",
+            "surface-container-highest": "#e1e3e4",
+            "surface-variant": "#e1e3e4",
+            primary: "#356668",
+            "primary-container": "#a8dadc",
+            secondary: "#5a6242",
+            "secondary-container": "#dee7bf",
+            tertiary: "#665e45",
+            "tertiary-container": "#dcd0b1",
+            "on-surface": "#191c1d",
+            "on-surface-variant": "#404848",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#306163",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#606848",
+            "on-tertiary-container": "#615940",
+            outline: "#707979",
+            "outline-variant": "#c0c8c8"
+          },
+          fontFamily: {
+            display: ["Noto Serif", "serif"],
+            body: ["Plus Jakarta Sans", "sans-serif"]
+          },
+          boxShadow: {
+            soft: "0 20px 40px -10px rgba(53, 102, 104, 0.10)",
+            cloud: "0 30px 80px -30px rgba(53, 102, 104, 0.35)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: "Plus Jakarta Sans", sans-serif; background-color: #f8f9fa; color: #191c1d; }
+    .font-display { font-family: "Noto Serif", serif; }
+    .glass-card { background: rgba(255,255,255,0.72); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.45); }
+    .floating { animation: float 6s ease-in-out infinite; }
+    .slow-floating { animation: float 8s ease-in-out infinite; }
+    .leaf { position: absolute; width: 80px; height: 120px; border-radius: 80px 0 80px 0; background: rgba(222,231,191,0.55); transform: rotate(32deg); pointer-events: none; }
+    .material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }
+    .gift-card-available { transition: transform 0.2s, box-shadow 0.2s; }
+    .gift-card-available:hover { transform: translateY(-4px); }
+    .gift-pick-selected { font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin-slow 1.5s linear infinite; }
+  </style>
+</head>
+<body class="bg-background text-on-surface overflow-x-hidden">
+  <div class="fixed -top-28 -right-20 h-96 w-96 rounded-full bg-primary-container/40 blur-3xl -z-10"></div>
+  <div class="fixed bottom-0 -left-28 h-96 w-96 rounded-full bg-secondary-container/50 blur-3xl -z-10"></div>
+  <div class="leaf top-40 right-10 opacity-40 slow-floating"></div>
+  <div class="leaf bottom-40 left-8 opacity-30 floating"></div>
+
+  <!-- ── HEADER ────────────────────────────────────────────────── -->
+  <header class="fixed top-0 z-50 w-full border-b border-white/60 bg-white/80 shadow-[0_4px_20px_rgba(168,218,220,0.12)] backdrop-blur-md">
+    <nav class="mx-auto flex h-20 max-w-[1200px] items-center justify-between px-6 md:px-8">
+      <a class="font-display text-2xl italic text-primary" href="#inicio">Dulce Espera</a>
+      <div class="hidden items-center gap-8 md:flex">
+        <a class="text-sm font-semibold text-slate-500 transition hover:text-primary" href="#inicio">Inicio</a>
+        <a class="text-sm font-semibold text-slate-500 transition hover:text-primary" href="#detalles">Detalles</a>
+        <a class="text-sm font-semibold text-slate-500 transition hover:text-primary" href="#regalos">Regalos</a>
+        <a class="text-sm font-semibold text-slate-500 transition hover:text-primary" href="#rsvp">RSVP</a>
+      </div>
+      <a class="rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-on-primary shadow-soft transition hover:opacity-90 active:scale-95" href="#rsvp">
+        Confirmar
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ── HERO ─────────────────────────────────────────────────── -->
+    <section id="inicio" class="relative overflow-hidden pt-32 pb-20 md:pt-40">
+      <div class="absolute right-0 top-0 -z-10 h-full w-1/2 opacity-30">
+        <div class="h-full w-full rounded-bl-[220px] bg-gradient-to-l from-primary-container to-transparent"></div>
+      </div>
+      <div class="mx-auto grid max-w-[1200px] items-center gap-14 px-6 md:grid-cols-2 md:px-8">
+        <div class="space-y-8">
+          <div class="inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-on-secondary-container">
+            <span class="material-symbols-outlined text-base">favorite</span>
+            Celebrando una nueva vida
+          </div>
+          <h1 class="font-display text-5xl font-semibold leading-tight tracking-tight text-primary md:text-7xl">
+            Un pequeño milagro <span class="italic font-normal">viene en camino</span>
+          </h1>
+          <p class="max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
+            Nos llena de alegría compartir esta dulce espera con las personas que más queremos. Acompáñenos a celebrar nuestro Baby Shower.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a class="rounded-full bg-primary px-9 py-4 text-base font-bold text-on-primary shadow-soft transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95" href="#rsvp">
+              Confirmar asistencia
+            </a>
+            <a class="rounded-full border-2 border-primary px-9 py-4 text-base font-bold text-primary transition hover:bg-primary/5" href="#regalos">
+              Ver regalos
+            </a>
+          </div>
+        </div>
+        <div class="relative" id="hero-card-wrap">
+          <!-- Animated ring pulse behind the card -->
+          <div id="hero-ring-outer" class="absolute inset-[-12px] rounded-[2.5rem] border-2 border-primary-container/40 pointer-events-none"></div>
+          <div id="hero-ring-inner" class="absolute inset-[-4px] rounded-[2.25rem] border border-primary-container/60 pointer-events-none"></div>
+
+          <div id="hero-card" class="rounded-[2rem] bg-white p-4 shadow-cloud overflow-hidden">
+            <div class="relative overflow-hidden rounded-[1.5rem]">
+              <img
+                id="hero-img"
+                alt="Ilustración suave de cuarto de bebé con tonos pastel"
+                class="aspect-square w-full object-cover"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlSRzaUiOXjxhgv9eOcuB9aGZfPrzOihiCX_mPFiRlU71D5tMHABTrjC0JiUhYkPuhJRLOqmHvLR6V5aCKrqKioOaAQTDdSHwOkiXFoehs8XMfSIrj4kSpV_ji9YnYAo_W8Os-MB6YzJMFGNUT00CKekKinUoCaURsRR4zDohc5Jj2MXYiz8wnqpmw2v2J98IVmrmvClLT1DcLwIHeut-oLCH2p3U_FHXePElbND8rFKnwvMoKPwjfrlo2-rWUvvQlKnXIQy8nwuAy"
+              />
+              <!-- Bottom tag overlay -->
+              <div id="hero-tag" class="absolute bottom-0 left-0 right-0 flex justify-center pb-5"
+                style="background:linear-gradient(to top,rgba(53,102,104,.55) 0%,transparent 100%);">
+                <span class="inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-extrabold uppercase tracking-widest text-white"
+                  style="background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);">
+                  ♡ &nbsp;Baby Shower · Mayo 2026
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-tertiary-container/70 blur-3xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DETALLES + COUNTDOWN ──────────────────────────────────── -->
+    <section id="detalles" class="bg-surface-container-low py-20">
+      <div class="mx-auto max-w-[1200px] px-6 md:px-8">
+        <div class="mb-12 text-center">
+          <span class="mb-4 block text-xs font-extrabold uppercase tracking-[0.2em] text-primary">La celebración</span>
+          <h2 class="font-display text-4xl font-medium text-on-surface md:text-5xl">Cuándo y dónde</h2>
+        </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-4">
+          <div class="glass-card rounded-[2rem] p-8 shadow-soft md:col-span-2">
+            <h3 class="font-display mb-6 text-3xl text-primary">Detalles del evento</h3>
+            <div class="space-y-6">
+              <div class="flex items-start gap-4">
+                <span class="material-symbols-outlined rounded-xl bg-primary-container/35 p-2 text-primary">calendar_today</span>
+                <div>
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-outline">Fecha</p>
+                  <p class="text-lg font-bold">Sábado, 9 de mayo de 2026</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <span class="material-symbols-outlined rounded-xl bg-primary-container/35 p-2 text-primary">schedule</span>
+                <div>
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-outline">Hora</p>
+                  <p class="text-lg font-bold">2:00 PM – 5:00 PM</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <span class="material-symbols-outlined rounded-xl bg-primary-container/35 p-2 text-primary">location_on</span>
+                <div>
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-outline">Lugar</p>
+                  <p class="text-lg font-bold">Social Kitchen</p>
+                  <p class="text-sm text-on-surface-variant">Conj. Residencial Hacienda Samaria, Chía, Colombia</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 md:col-span-2">
+            <div class="rounded-[2rem] bg-primary p-6 text-center text-on-primary shadow-soft">
+              <span id="days" class="font-display block text-5xl font-semibold">00</span>
+              <span class="text-xs font-extrabold uppercase tracking-[0.18em] opacity-80">Días</span>
+            </div>
+            <div class="rounded-[2rem] bg-secondary p-6 text-center text-on-secondary shadow-soft">
+              <span id="hours" class="font-display block text-5xl font-semibold">00</span>
+              <span class="text-xs font-extrabold uppercase tracking-[0.18em] opacity-80">Horas</span>
+            </div>
+            <div class="rounded-[2rem] bg-tertiary-container p-6 text-center text-on-tertiary-container">
+              <span id="minutes" class="font-display block text-5xl font-semibold">00</span>
+              <span class="text-xs font-extrabold uppercase tracking-[0.18em] opacity-80">Minutos</span>
+            </div>
+            <div class="rounded-[2rem] bg-primary-container p-6 text-center text-on-primary-container">
+              <span id="seconds" class="font-display block text-5xl font-semibold">00</span>
+              <span class="text-xs font-extrabold uppercase tracking-[0.18em] opacity-80">Segundos</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="relative min-h-[420px] overflow-hidden rounded-[2rem] bg-surface-container shadow-soft lg:col-span-12">
+            <iframe
+              title="Mapa de ubicación"
+              class="h-full min-h-[360px] w-full grayscale-[15%] sepia-[8%]"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=4.848623032684249,-74.04543487709674&output=embed&z=16">
+            </iframe>
+            <div class="absolute bottom-4 right-4">
+              <a href="https://www.google.com/maps?q=4.848623032684249,-74.04543487709674" target="_blank" rel="noopener"
+                class="flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-bold text-primary shadow-soft backdrop-blur-sm transition hover:bg-white active:scale-95">
+                <span class="material-symbols-outlined text-base">map</span>
+                Abrir en Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MESA DE REGALOS (live) ────────────────────────────────── -->
+    <section id="regalos" class="py-20">
+      <div class="mx-auto max-w-[1200px] px-6 md:px-8">
+        <div class="mx-auto mb-12 max-w-2xl text-center">
+          <span class="mb-4 block text-xs font-extrabold uppercase tracking-[0.2em] text-primary">Mesa de regalos</span>
+          <h2 class="font-display mb-5 text-4xl font-medium md:text-5xl">Tu presencia es el mejor regalo</h2>
+          <p class="text-lg leading-relaxed text-on-surface-variant">
+            Si deseas ayudarnos a prepararnos para la llegada del bebé, puedes reservar un regalo aquí.<br/>
+            <span class="text-sm text-outline">Los regalos en gris ya tienen dueño — los de color están disponibles.</span>
+          </p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="giftRegistryLoading" class="flex flex-col items-center gap-4 py-16 text-on-surface-variant">
+          <span class="material-symbols-outlined animate-spin-slow text-5xl text-primary">refresh</span>
+          <p class="text-sm font-semibold">Cargando regalos...</p>
+        </div>
+
+        <!-- Gift grid (populated by JS) -->
+        <div id="giftRegistryGrid" class="hidden grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"></div>
+
+        <!-- Legend -->
+        <div id="giftLegend" class="hidden mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-on-surface-variant">
+          <div class="flex items-center gap-2">
+            <div class="h-4 w-4 rounded-full bg-primary"></div>
+            <span>Disponible</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="h-4 w-4 rounded-full bg-surface-container-highest border border-outline-variant"></div>
+            <span>Agotado</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-primary">lock</span>
+            <span>Se reserva al confirmar asistencia</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RSVP ──────────────────────────────────────────────────── -->
+    <section id="rsvp" class="relative overflow-hidden bg-primary py-20 text-on-primary">
+      <div class="absolute left-8 top-8 h-64 w-64 rounded-full border border-white/10"></div>
+      <div class="absolute -bottom-24 right-8 h-96 w-96 rounded-full bg-white/5 blur-3xl"></div>
+      <div class="relative z-10 mx-auto max-w-[1000px] px-6 md:px-8">
+        <div class="mx-auto mb-10 max-w-2xl text-center">
+          <span class="mb-4 block text-xs font-extrabold uppercase tracking-[0.2em] text-primary-container">Confirma tu asistencia</span>
+          <h2 class="font-display mb-5 text-4xl font-medium md:text-5xl">Nos encantaría verte ahí</h2>
+          <p class="text-lg leading-relaxed opacity-90">Por favor confírmanos si puedes acompañarnos para preparar cada detalle con amor.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Left panel: image + quote -->
+          <div class="glass-card rounded-[2rem] p-6 text-primary shadow-soft lg:col-span-5 md:p-8">
+            <img alt="Bassinet en cuarto de bebé" class="mb-6 aspect-[4/5] w-full rounded-[1.5rem] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFGuIJUKROkKHin2wri8Z1OKNVCnwiVW99MniuQRYk8IbxHEgAL9hXGfUd1uCq70tZRgOkdDq_8suMjIkgXLMd-USMtZJtbzTIDpaB9CnWchN7vHJEjtmx6q12RNkkx-EPNB51k0CwxxIIwDb36PUldqITv_I0vvtDo_GykHerGo0F3BT-TodufK5MEtjTzbx1W3JRjxWG5_1cOqYtrL-VJV5caK4nmzyQeOSN0svRgQ2tlTtvT8RYMfPmm0YYIxgZwUHK2HsncXtX" />
+            <div class="rounded-[1.5rem] bg-primary-container/25 p-5">
+              <p class="font-display text-2xl italic text-primary">"Cada pequeño latido, patadita y sonrisa imaginada ya nos llena el corazón."</p>
+            </div>
+          </div>
+
+          <!-- Right panel: form -->
+          <div class="rounded-[2rem] bg-white p-6 text-on-surface shadow-cloud lg:col-span-7 md:p-10">
+            <form id="rsvpForm" class="space-y-6">
+
+              <!-- Name -->
+              <div class="space-y-2">
+                <label class="ml-1 text-xs font-extrabold uppercase tracking-[0.16em] text-outline">Nombre completo</label>
+                <input id="guestName" name="guest_name" class="w-full rounded-xl border-none bg-surface-container-low px-5 py-4 focus:ring-2 focus:ring-primary" placeholder="Tu nombre" type="text" required />
+              </div>
+
+              <!-- Guests + Dietary -->
+              <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="space-y-2">
+                  <label class="ml-1 text-xs font-extrabold uppercase tracking-[0.16em] text-outline">Invitados</label>
+                  <select id="guestCount" name="guest_count" class="w-full rounded-xl border-none bg-surface-container-low px-5 py-4 focus:ring-2 focus:ring-primary" required>
+                    <option value="1">Solo yo</option>
+                    <option value="2">2 personas</option>
+                    <option value="3">3 personas</option>
+                    <option value="4+">4 o más</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="ml-1 text-xs font-extrabold uppercase tracking-[0.16em] text-outline">Restricciones alimentarias</label>
+                  <input id="dietaryNotes" name="dietary_notes" class="w-full rounded-xl border-none bg-surface-container-low px-5 py-4 focus:ring-2 focus:ring-primary" placeholder="Alergias, vegetariano..." type="text" />
+                </div>
+              </div>
+
+              <!-- Attending radios -->
+              <div class="space-y-2">
+                <label class="ml-1 text-xs font-extrabold uppercase tracking-[0.16em] text-outline">¿Podrás asistir?</label>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label class="cursor-pointer">
+                    <input class="peer hidden" id="attendingYes" name="attending" type="radio" value="Sí asistiré" checked />
+                    <div class="rounded-2xl border-2 border-surface-variant p-4 text-center transition peer-checked:border-primary peer-checked:bg-primary-container/15">
+                      <span class="material-symbols-outlined mb-1 block text-primary">favorite</span>
+                      <span class="font-bold">Sí, con alegría</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input class="peer hidden" id="attendingNo" name="attending" type="radio" value="No podré asistir" />
+                    <div class="rounded-2xl border-2 border-surface-variant p-4 text-center transition peer-checked:border-primary peer-checked:bg-primary-container/15">
+                      <span class="material-symbols-outlined mb-1 block text-outline">close</span>
+                      <span class="font-bold">No podré asistir</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- ── GIFT PICKER (only visible when attending = yes) ── -->
+              <div id="giftPickerSection" class="space-y-3 rounded-[1.5rem] border-2 border-primary-container/40 bg-surface-container-low p-5">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-extrabold uppercase tracking-[0.16em] text-outline">¿Deseas traer un regalo? <span class="font-normal normal-case tracking-normal text-on-surface-variant">(opcional)</span></label>
+                  <button type="button" id="clearGiftBtn" class="hidden rounded-full bg-outline-variant/30 px-3 py-1 text-xs font-bold text-outline transition hover:bg-outline-variant/60" onclick="clearGiftSelection()">
+                    Quitar selección
+                  </button>
+                </div>
+
+                <!-- Gift picker loading -->
+                <div id="giftPickerLoading" class="flex items-center gap-3 py-4 text-sm text-on-surface-variant">
+                  <span class="material-symbols-outlined animate-spin-slow text-primary">refresh</span>
+                  Cargando regalos disponibles...
+                </div>
+
+                <!-- Gift picker grid (populated by JS) -->
+                <div id="giftPickerGrid" class="hidden grid-cols-2 gap-3 sm:grid-cols-3"></div>
+
+                <!-- Selected gift display -->
+                <div id="selectedGiftDisplay" class="hidden mt-2 flex items-center gap-3 rounded-xl bg-primary-container/20 p-3">
+                  <span class="material-symbols-outlined text-primary">check_circle</span>
+                  <span class="text-sm font-bold text-primary">Regalo seleccionado: <span id="selectedGiftName"></span></span>
+                </div>
+
+                <!-- Add custom gift -->
+                <div class="mt-3 border-t border-outline-variant/30 pt-3">
+                  <button type="button" id="addGiftToggle" class="flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-70">
+                    <span class="material-symbols-outlined text-base">add_circle</span>
+                    ¿No encuentras tu regalo? Agrega uno nuevo
+                  </button>
+                  <div id="addGiftForm" class="mt-3 hidden">
+                    <div class="flex gap-3">
+                      <input id="customGiftInput" type="text" maxlength="60"
+                        class="flex-1 rounded-xl border-none bg-surface-container-low px-4 py-3 text-sm focus:ring-2 focus:ring-primary"
+                        placeholder="Ej: Silla de baño, Aspirador de nariz..." />
+                      <button type="button" id="addGiftConfirm"
+                        class="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-on-primary transition hover:opacity-90 active:scale-95">
+                        Agregar
+                      </button>
+                    </div>
+                    <p class="mt-1.5 text-xs text-on-surface-variant">Aparecerá en la lista de todos los invitados en tiempo real.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message -->
+              <div class="space-y-2">
+                <label class="ml-1 text-xs font-extrabold uppercase tracking-[0.16em] text-outline">Mensaje para los papás</label>
+                <textarea id="guestMessage" name="message" class="w-full rounded-xl border-none bg-surface-container-low px-5 py-4 focus:ring-2 focus:ring-primary" placeholder="Comparte un deseo, consejo o mensaje especial..." rows="4"></textarea>
+              </div>
+
+              <button id="submitBtn" class="flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-lg font-extrabold text-on-primary shadow-soft transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95" type="submit">
+                <span class="material-symbols-outlined">send</span>
+                <span id="btnText">Enviar respuesta</span>
+              </button>
+            </form>
+
+            <!-- Success state -->
+            <div id="successMessage" class="hidden py-8 text-center">
+              <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary text-on-primary">
+                <span class="material-symbols-outlined text-5xl" style="font-variation-settings:'FILL' 1;">check_circle</span>
+              </div>
+              <h3 class="font-display mb-3 text-3xl text-primary">¡Gracias por responder!</h3>
+              <p class="mx-auto mb-2 max-w-md text-on-surface-variant">Guardamos tu confirmación. Estamos muy felices de compartir este momento contigo.</p>
+              <p id="successGiftLine" class="mx-auto mb-6 hidden max-w-md text-sm font-semibold text-primary"></p>
+              <button class="rounded-full border border-primary-container px-8 py-3 font-bold text-primary transition hover:bg-primary-container/15" onclick="location.reload()">Nueva respuesta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-100 bg-slate-50 py-12">
+    <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-5 px-6 text-center md:flex-row md:px-8 md:text-left">
+      <div class="font-display text-xl italic text-slate-500">Dulce Espera</div>
+      <p class="text-sm text-slate-500">2026 – Hecho con amor para nuestro Baby Shower</p>
+      <a class="text-sm font-semibold text-primary hover:underline" href="#rsvp">Confirmar asistencia</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── FIREBASE CONFIG (BabyShower project) ──────────────────────
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiWJolq2Y4YrC7GMzhPtz6j_EPc6qJEuA",
+      authDomain: "babyshower-b8380.firebaseapp.com",
+      databaseURL: "https://babyshower-b8380-default-rtdb.firebaseio.com",
+      projectId: "babyshower-b8380",
+      storageBucket: "babyshower-b8380.firebasestorage.app",
+      messagingSenderId: "283776314237",
+      appId: "1:283776314237:web:87ab0bd8276c5cfe9cba14"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    emailjs.init("YOmVhs9fDFCrvbXrD");
+
+    // ── GIFT DEFINITIONS ─────────────────────────────────────────
+    const INITIAL_GIFTS = [
+      { id: "cambiador_portatil",   name: "Cambiador Portátil",     icon: "baby_changing_station", total: 1 },
+      { id: "monitor_bebe",         name: "Monitor de bebé",         icon: "monitor_heart",          total: 1 },
+      { id: "sonajeros",            name: "Sonajeros",               icon: "toys",                   total: 1 },
+      { id: "libros_sensoriales",   name: "Libros sensoriales",      icon: "menu_book",              total: 2 },
+      { id: "moviles_cuna",         name: "Móviles para cuna",       icon: "crib",                   total: 2 },
+      { id: "moviles_coche",        name: "Móviles para coche",      icon: "directions_car",         total: 2 },
+      { id: "cobijas",              name: "Cobijas",                  icon: "king_bed",               total: 2 },
+      { id: "ropa_bebe_6_12",       name: "Ropa bebé 6–12 meses",   icon: "checkroom",              total: 4 },
+      { id: "gimnasio_bebe",        name: "Gimnasio para bebé",      icon: "fitness_center",         total: 1 }
+    ];
+
+    // Runtime state
+    let giftsSnapshot = {};   // latest snapshot from Firebase
+    let selectedGiftId = null; // currently chosen gift in the RSVP picker
+
+    // ── SEED GIFTS ON FIRST LOAD ──────────────────────────────────
+    async function initializeGifts() {
+      const snapshot = await database.ref("gifts").once("value");
+      if (!snapshot.exists()) {
+        const data = {};
+        INITIAL_GIFTS.forEach(g => {
+          data[g.id] = { name: g.name, icon: g.icon, total: g.total, claimed: 0 };
+        });
+        await database.ref("gifts").set(data);
+      }
+    }
+
+    // ── REAL-TIME GIFT LISTENER ───────────────────────────────────
+    function listenGifts() {
+      database.ref("gifts").on("value", snapshot => {
+        giftsSnapshot = snapshot.val() || {};
+        renderGiftRegistry(giftsSnapshot);
+        renderGiftPicker(giftsSnapshot);
+      });
+    }
+
+    // ── RENDER: registry section ──────────────────────────────────
+    function renderGiftRegistry(gifts) {
+      const loading = document.getElementById("giftRegistryLoading");
+      const grid    = document.getElementById("giftRegistryGrid");
+      const legend  = document.getElementById("giftLegend");
+      if (!grid) return;
+
+      loading.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.classList.add("grid");
+      legend.classList.remove("hidden");
+      legend.classList.add("flex");
+
+      grid.innerHTML = "";
+      const initialIds = new Set(INITIAL_GIFTS.map(g => g.id));
+
+      // Render predefined gifts in their canonical order
+      INITIAL_GIFTS.forEach(def => {
+        const g = gifts[def.id] || { ...def, claimed: 0 };
+        grid.appendChild(buildRegistryCard(g, def.icon, def.id));
+      });
+
+      // Render guest-added custom gifts (any key not in INITIAL_GIFTS)
+      Object.entries(gifts).forEach(([id, g]) => {
+        if (!initialIds.has(id)) {
+          grid.appendChild(buildRegistryCard(g, g.icon || "card_giftcard", id, true));
+        }
+      });
+    }
+
+    function buildRegistryCard(g, icon, id, isCustom = false) {
+      const available = g.total - (g.claimed || 0);
+      const isAvailable = available > 0;
+      const card = document.createElement("div");
+      card.className = isAvailable
+        ? "gift-card-available rounded-[2rem] bg-white border-2 border-primary-container p-5 shadow-soft"
+        : "rounded-[2rem] bg-surface-container-high border-2 border-outline-variant p-5 opacity-60";
+      card.innerHTML = `
+        <div class="mb-4 flex items-center justify-between">
+          <div class="rounded-2xl p-3 ${isAvailable ? "bg-primary-container/40 text-primary" : "bg-surface-container-highest text-outline"}">
+            <span class="material-symbols-outlined text-3xl">${icon}</span>
+          </div>
+          <div class="flex flex-col items-end gap-1">
+            <span class="rounded-full px-3 py-1 text-xs font-extrabold ${isAvailable ? "bg-primary text-on-primary" : "bg-surface-container-highest text-outline border border-outline-variant"}">
+              ${isAvailable ? `${available} disponible${available !== 1 ? "s" : ""}` : "Agotado"}
+            </span>
+            ${isCustom ? '<span class="text-[10px] font-bold uppercase tracking-wider text-secondary">Agregado por invitado</span>' : ""}
+          </div>
+        </div>
+        <h3 class="font-display text-lg leading-snug ${isAvailable ? "text-on-surface" : "text-outline line-through"}">${g.name}</h3>
+        <p class="mt-2 text-xs text-on-surface-variant">${g.total > 1 ? `${g.claimed || 0} de ${g.total} reclamado${(g.claimed || 0) !== 1 ? "s" : ""}` : ""}</p>
+      `;
+      return card;
+    }
+
+    // ── RENDER: gift picker inside RSVP ──────────────────────────
+    function renderGiftPicker(gifts) {
+      const loading = document.getElementById("giftPickerLoading");
+      const grid    = document.getElementById("giftPickerGrid");
+      if (!grid) return;
+
+      loading.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.classList.add("grid");
+
+      grid.innerHTML = "";
+
+      // "No gift" option
+      const noBtn = document.createElement("button");
+      noBtn.type = "button";
+      noBtn.dataset.giftId = "";
+      const noSelected = selectedGiftId === null || selectedGiftId === "";
+      noBtn.className = `gift-pick-option rounded-2xl border-2 p-3 text-center text-sm font-semibold transition
+        ${noSelected ? "border-primary bg-primary-container/20 text-primary" : "border-outline-variant text-on-surface-variant hover:border-primary/50"}`;
+      noBtn.innerHTML = `
+        <span class="material-symbols-outlined block mb-1 text-2xl ${noSelected ? "text-primary" : "text-outline"}">close</span>
+        Ninguno por ahora
+      `;
+      grid.appendChild(noBtn);
+
+      const initialIds = new Set(INITIAL_GIFTS.map(g => g.id));
+
+      // Render predefined gifts
+      INITIAL_GIFTS.forEach(def => {
+        const g = gifts[def.id] || { ...def, claimed: 0 };
+        grid.appendChild(buildPickerButton(def.id, g, def.icon));
+      });
+
+      // Render custom gifts added by guests
+      Object.entries(gifts).forEach(([id, g]) => {
+        if (!initialIds.has(id)) {
+          grid.appendChild(buildPickerButton(id, g, g.icon || "card_giftcard", true));
+        }
+      });
+
+      // Attach click handlers
+      grid.querySelectorAll(".gift-pick-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedGiftId = btn.dataset.giftId || null;
+          updateSelectedGiftDisplay();
+          renderGiftPicker(giftsSnapshot);
+        });
+      });
+
+      updateSelectedGiftDisplay();
+    }
+
+    function buildPickerButton(id, g, icon, isCustom = false) {
+      const available = g.total - (g.claimed || 0);
+      const isAvailable = available > 0;
+      const isSelected = selectedGiftId === id;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.giftId = id;
+      btn.dataset.giftName = g.name;
+      btn.disabled = !isAvailable;
+
+      if (!isAvailable) {
+        btn.className = "rounded-2xl border-2 border-outline-variant bg-surface-container-high p-3 text-center text-sm text-outline opacity-50 cursor-not-allowed";
+      } else if (isSelected) {
+        btn.className = "gift-pick-option rounded-2xl border-2 border-primary bg-primary p-3 text-center text-sm font-bold text-on-primary transition";
+      } else {
+        btn.className = "gift-pick-option rounded-2xl border-2 border-primary-container p-3 text-center text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary-container/20";
+      }
+
+      btn.innerHTML = `
+        <span class="material-symbols-outlined block mb-1 text-2xl">${icon}</span>
+        ${g.name}
+        ${isCustom ? '<span class="block text-[10px] font-bold uppercase tracking-wider text-secondary opacity-80">Nuevo</span>' : ""}
+        <span class="block text-xs mt-1 opacity-70">
+          ${isAvailable ? `${available} disponible${available !== 1 ? "s" : ""}` : "Agotado"}
+        </span>
+      `;
+      return btn;
+    }
+
+    function updateSelectedGiftDisplay() {
+      const display   = document.getElementById("selectedGiftDisplay");
+      const nameEl    = document.getElementById("selectedGiftName");
+      const clearBtn  = document.getElementById("clearGiftBtn");
+      if (!selectedGiftId) {
+        display.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+      } else {
+        const gift = giftsSnapshot[selectedGiftId];
+        nameEl.textContent = gift ? gift.name : selectedGiftId;
+        display.classList.remove("hidden");
+        clearBtn.classList.remove("hidden");
+      }
+    }
+
+    function clearGiftSelection() {
+      selectedGiftId = null;
+      updateSelectedGiftDisplay();
+      renderGiftPicker(giftsSnapshot);
+    }
+
+    // ── SHOW / HIDE gift picker based on attendance ───────────────
+    document.querySelectorAll("input[name='attending']").forEach(radio => {
+      radio.addEventListener("change", function () {
+        const section = document.getElementById("giftPickerSection");
+        if (this.value === "Sí asistiré") {
+          section.classList.remove("hidden");
+        } else {
+          section.classList.add("hidden");
+          selectedGiftId = null;
+          updateSelectedGiftDisplay();
+        }
+      });
+    });
+
+    // ── COUNTDOWN ────────────────────────────────────────────────
+    const eventDate = new Date("2026-05-09T14:00:00-05:00");
+    function updateCountdown() {
+      const diff = eventDate - new Date();
+      const vals = diff <= 0 ? [0, 0, 0, 0] : [
+        Math.floor(diff / 86400000),
+        Math.floor((diff % 86400000) / 3600000),
+        Math.floor((diff % 3600000) / 60000),
+        Math.floor((diff % 60000) / 1000)
+      ];
+      ["days","hours","minutes","seconds"].forEach((id, i) => {
+        document.getElementById(id).textContent = String(vals[i]).padStart(2, "0");
+      });
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ── RSVP SUBMIT ──────────────────────────────────────────────
+    document.getElementById("rsvpForm").addEventListener("submit", async (evt) => {
+      evt.preventDefault();
+
+      const guestName    = document.getElementById("guestName").value.trim();
+      const guestCount   = document.getElementById("guestCount").value;
+      const dietary      = document.getElementById("dietaryNotes").value.trim() || "Sin restricciones";
+      const attending    = document.querySelector("input[name='attending']:checked").value;
+      const message      = document.getElementById("guestMessage").value.trim() || "Sin mensaje";
+      const submitBtn    = document.getElementById("submitBtn");
+      const btnText      = document.getElementById("btnText");
+
+      submitBtn.disabled = true;
+      btnText.textContent = "Enviando...";
+
+      try {
+        // 1. Claim gift atomically (only if attending and a gift was selected)
+        let claimedGiftName = null;
+        if (attending === "Sí asistiré" && selectedGiftId) {
+          const giftRef = database.ref(`gifts/${selectedGiftId}/claimed`);
+          const giftTotal = (giftsSnapshot[selectedGiftId] || {}).total || 0;
+
+          const result = await giftRef.transaction(current => {
+            const c = current || 0;
+            if (c < giftTotal) return c + 1;
+            return; // abort — already fully claimed
+          });
+
+          if (!result.committed) {
+            showNotification("Lo sentimos, ese regalo ya fue tomado. Por favor elige otro.", "error");
+            submitBtn.disabled = false;
+            btnText.textContent = "Enviar respuesta";
+            return;
+          }
+          claimedGiftName = (giftsSnapshot[selectedGiftId] || {}).name || selectedGiftId;
+        }
+
+        // 2. Save RSVP to Firebase
+        await database.ref("rsvps").push({
+          name:         guestName,
+          guests:       guestCount,
+          dietary,
+          attending,
+          message,
+          gift_id:   claimedGiftName ? selectedGiftId : null,
+          gift_name: claimedGiftName,
+          event:     "Baby Shower – 9 de mayo de 2026",
+          timestamp: Date.now()
+        });
+
+        // 3. Send EmailJS admin notification
+        await emailjs.send("service_y1ngbpb", "template_xchd5rh", {
+          guest_name:  guestName,
+          guest_count: guestCount,
+          dietary_notes: dietary,
+          attending,
+          message,
+          gift_name:   claimedGiftName || "Sin regalo",
+          event_name:  "Baby Shower",
+          event_date:  "Sábado, 9 de mayo de 2026",
+          to_email:    "jcarl.30@gmail.com"
+        });
+
+        // 4. Show success
+        document.getElementById("rsvpForm").classList.add("hidden");
+        const success = document.getElementById("successMessage");
+        success.classList.remove("hidden");
+
+        if (claimedGiftName) {
+          const line = document.getElementById("successGiftLine");
+          line.textContent = `Tu regalo reservado: ${claimedGiftName}`;
+          line.classList.remove("hidden");
+        }
+
+        celebrateRSVP();
+
+      } catch (error) {
+        console.error("RSVP error:", error);
+        showNotification("Error al enviar. Intenta de nuevo.", "error");
+        submitBtn.disabled = false;
+        btnText.textContent = "Enviar respuesta";
+      }
+    });
+
+    // ── SMOOTH SCROLL ────────────────────────────────────────────
+    document.querySelectorAll("a[href^='#']").forEach(a => {
+      a.addEventListener("click", function (e) {
+        const target = document.querySelector(this.getAttribute("href"));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // ── NOTIFICATIONS ────────────────────────────────────────────
+    function showNotification(message, type = "info") {
+      const colors = { success: "bg-primary", error: "bg-red-600", warning: "bg-amber-500", info: "bg-secondary" };
+      const n = document.createElement("div");
+      n.className = `fixed right-6 top-24 z-[9999] max-w-sm rounded-2xl ${colors[type]} px-6 py-4 font-bold text-white shadow-2xl transition duration-300`;
+      n.textContent = message;
+      n.style.transform = "translateX(420px)";
+      document.body.appendChild(n);
+      requestAnimationFrame(() => { n.style.transform = "translateX(0)"; });
+      setTimeout(() => {
+        n.style.transform = "translateX(420px)";
+        setTimeout(() => n.remove(), 300);
+      }, 4000);
+    }
+
+    // ── CONFETTI ─────────────────────────────────────────────────
+    function celebrateRSVP() {
+      const colors = ["#a8dadc", "#dee7bf", "#dcd0b1", "#eee2c2", "#ffffff"];
+      for (let i = 0; i < 60; i++) {
+        setTimeout(() => createConfetti(colors[Math.floor(Math.random() * colors.length)]), i * 28);
+      }
+    }
+    function createConfetti(color) {
+      const c = document.createElement("div");
+      c.style.cssText = `position:fixed;top:-12px;left:${Math.random()*100}%;width:10px;height:14px;background:${color};border-radius:${Math.random()>.5?"999px":"3px"};pointer-events:none;z-index:9999;`;
+      document.body.appendChild(c);
+      const anim = c.animate([
+        { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+        { transform: `translateY(100vh) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: 3000 + Math.random() * 1800, easing: "cubic-bezier(0.25,0.46,0.45,0.94)" });
+      anim.onfinish = () => c.remove();
+    }
+
+    // ── ADD CUSTOM GIFT ───────────────────────────────────────────
+    document.getElementById("addGiftToggle").addEventListener("click", () => {
+      const form = document.getElementById("addGiftForm");
+      form.classList.toggle("hidden");
+      if (!form.classList.contains("hidden")) {
+        document.getElementById("customGiftInput").focus();
+      }
+    });
+
+    document.getElementById("addGiftConfirm").addEventListener("click", handleAddCustomGift);
+
+    document.getElementById("customGiftInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); handleAddCustomGift(); }
+    });
+
+    async function handleAddCustomGift() {
+      const input   = document.getElementById("customGiftInput");
+      const confirm = document.getElementById("addGiftConfirm");
+      const name    = input.value.trim();
+
+      if (!name) { showNotification("Escribe el nombre del regalo.", "warning"); return; }
+
+      // Duplicate check (case-insensitive)
+      const duplicate = Object.values(giftsSnapshot).find(g =>
+        g.name.toLowerCase() === name.toLowerCase()
+      );
+      if (duplicate) {
+        showNotification("Ese regalo ya está en la lista.", "warning");
+        return;
+      }
+
+      confirm.disabled = true;
+      confirm.textContent = "Agregando...";
+
+      try {
+        const newRef  = database.ref("gifts").push();
+        const giftId  = newRef.key;
+        const giftData = { name, icon: "card_giftcard", total: 1, claimed: 0, custom: true };
+
+        await newRef.set(giftData);
+
+        // Update local snapshot immediately so the claim transaction can find it
+        giftsSnapshot[giftId] = giftData;
+
+        // Auto-select the newly added gift
+        selectedGiftId = giftId;
+        updateSelectedGiftDisplay();
+        renderGiftPicker(giftsSnapshot);
+
+        // Reset form
+        input.value = "";
+        document.getElementById("addGiftForm").classList.add("hidden");
+
+        showNotification(`"${name}" agregado y seleccionado.`, "success");
+      } catch (err) {
+        console.error("Error adding custom gift:", err);
+        showNotification("No se pudo agregar el regalo. Intenta de nuevo.", "error");
+      } finally {
+        confirm.disabled = false;
+        confirm.textContent = "Agregar";
+      }
+    }
+
+    // ── INIT ──────────────────────────────────────────────────────
+    initializeGifts().then(listenGifts).catch(err => {
+      console.error("Firebase init error:", err);
+    });
+
+    console.log("BabyShower page loaded");
+  </script>
+
+  <!-- ── HERO CARD GSAP ANIMATION ─────────────────────────────────── -->
+  <script>
+    (function() {
+      function animateHeroCard() {
+        const card     = document.getElementById("hero-card");
+        const img      = document.getElementById("hero-img");
+        const tag      = document.getElementById("hero-tag");
+        const ringI    = document.getElementById("hero-ring-inner");
+        const ringO    = document.getElementById("hero-ring-outer");
+        if (!card || !gsap) return;
+
+        // ── Entrance ────────────────────────────────────────────────
+        gsap.from(card,  { opacity: 0, y: -40, scale: 0.92, duration: 1.0, ease: "back.out(1.2)", delay: 0.2 });
+        gsap.from(ringI, { opacity: 0, scale: 0.85, duration: 0.9, ease: "power2.out", delay: 0.8 });
+        gsap.from(ringO, { opacity: 0, scale: 0.80, duration: 1.0, ease: "power2.out", delay: 1.0 });
+        gsap.from(tag,   { opacity: 0, y: 20, duration: 0.7, ease: "expo.out", delay: 1.1 });
+
+        // ── Image scale-breathe: subtle zoom in and out ─────────────
+        // Starts 1.4s after load, creates an alive / breathing feel
+        gsap.to(img, {
+          scale: 1.04,
+          duration: 3.5,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 1.4
+        });
+
+        // ── Card gentle float ────────────────────────────────────────
+        gsap.to(card, {
+          y: -16,
+          duration: 3.2,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 0.5
+        });
+
+        // ── Ring pulse ───────────────────────────────────────────────
+        gsap.to(ringI, {
+          opacity: 0.85,
+          scale: 1.03,
+          duration: 2.0,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 1.2
+        });
+        gsap.to(ringO, {
+          opacity: 0.6,
+          scale: 1.05,
+          duration: 2.6,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 1.5
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", animateHeroCard);
+      } else {
+        animateHeroCard();
+      }
+    })();
+  </script>
+</body>
+</html>
